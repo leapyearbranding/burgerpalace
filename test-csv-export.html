@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Export Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            background-color: #007AFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>CSV Export Browser Test</h1>
+    <p>This page tests if CSV export works in your browser. Click the buttons below to test different export methods.</p>
+    
+    <button onclick="testMethod1()">Test Method 1: Blob Download</button>
+    <button onclick="testMethod2()">Test Method 2: Data URI</button>
+    <button onclick="testMethod3()">Test Method 3: Manual Copy</button>
+    
+    <div id="status"></div>
+    <pre id="csvContent" style="display:none;"></pre>
+    
+    <script>
+        const sampleCSV = `ID,Name,Description,Price,Category
+1,Burger,Delicious beef burger,9.99,Main
+2,Pizza,Cheese pizza,12.99,Main
+3,Salad,Fresh garden salad,7.99,Starter`;
+        
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = 'status ' + (isError ? 'error' : 'success');
+            statusDiv.textContent = message;
+        }
+        
+        function testMethod1() {
+            try {
+                const blob = new Blob([sampleCSV], { type: 'text/csv;charset=utf-8;' });
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'test_export.csv';
+                link.style.display = 'none';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                setTimeout(() => {
+                    window.URL.revokeObjectURL(url);
+                }, 100);
+                
+                showStatus('✓ Method 1 successful! File should be downloading.');
+            } catch (error) {
+                showStatus('✗ Method 1 failed: ' + error.message, true);
+                console.error(error);
+            }
+        }
+        
+        function testMethod2() {
+            try {
+                const dataUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(sampleCSV);
+                const newWindow = window.open(dataUri, '_blank');
+                
+                if (newWindow) {
+                    showStatus('✓ Method 2 successful! CSV opened in new tab.');
+                } else {
+                    showStatus('✗ Method 2 failed: Pop-up blocked. Please allow pop-ups.', true);
+                }
+            } catch (error) {
+                showStatus('✗ Method 2 failed: ' + error.message, true);
+                console.error(error);
+            }
+        }
+        
+        function testMethod3() {
+            document.getElementById('csvContent').style.display = 'block';
+            document.getElementById('csvContent').textContent = sampleCSV;
+            showStatus('✓ Method 3: CSV content displayed below. You can copy it manually.');
+        }
+    </script>
+</body>
+</html>
